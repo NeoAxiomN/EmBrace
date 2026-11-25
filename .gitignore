@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+runs/
+outputs/
+checkpoints/
+local_data/
+paths.local.yaml
+*.egg-info/
+.pytest_cache/

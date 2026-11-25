@@ -1,0 +1,29 @@
+[project]
+name = "embrace"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "einops",
+  "hydra-core",
+  "lmdb>=1.6",
+  "numpy",
+  "opt-einsum>=3.3",
+  "pyyaml",
+  "scikit-learn",
+  "scipy",
+  "timm",
+  "torch>=2.8,<3",
+  "tqdm",
+  "threadpoolctl",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["adaptation*", "criterion*", "data*", "evaluation*", "methods*", "models*", "runtime*", "training*"]
+
+[tool.setuptools.package-data]
+"models.foundation.csbrain" = ["config.yaml"]

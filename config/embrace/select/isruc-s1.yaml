@@ -1,0 +1,42 @@
+# @package _global_
+
+defaults:
+  - _self_
+  - override /hydra/job_logging: disabled
+
+model:
+  foundation_dirs:
+    labram: ${oc.env:WEIGHTS_LABRAM,checkpoints/labram/labram-base.pth}
+    cbramod: ${oc.env:WEIGHTS_CBRAMOD,checkpoints/cbramod/cbramod_pretrained_weights.pth}
+    csbrain: ${oc.env:WEIGHTS_CSBRAIN,checkpoints/csbrain/CSBrain.pth}
+    codebrain: ${oc.env:WEIGHTS_CODEBRAIN,checkpoints/codebrain/CodeBrain.pth}
+  dropout: 0.1
+
+data:
+  name: isruc-s1
+  path: ${oc.env:DATA_ISRUC_S1,data/isruc-s1/processed}
+  num_classes: 5
+  batch_size: 64
+  scale: 0.01
+
+selection:
+  models: [labram, cbramod, csbrain, codebrain]
+  seed: 0
+  sample_ratio: 0.2
+  max_samples: 25
+  n_dims: null
+
+runtime:
+  device: cuda
+  torch_num_threads: 4
+  torch_num_interop_threads: 1
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+  sweep:
+    dir: .
+    subdir: ${hydra.job.num}
+  job:
+    chdir: false

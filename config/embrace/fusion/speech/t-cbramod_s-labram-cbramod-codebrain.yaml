@@ -1,0 +1,91 @@
+# @package _global_
+
+defaults:
+  - _self_
+  - override /hydra/job_logging: disabled
+
+data:
+  name: speech
+  path: ${oc.env:DATA_SPEECH,data/speech/processed}
+  chans: 64
+  patch_num: 3
+  num_classes: 5
+  batch_size: 64
+  eval_batch_size: 64
+  num_workers: 0
+  pin_memory: true
+  persistent_workers: false
+  scale: 0.01
+
+training:
+  task: multiclass
+  epochs: 50
+  patience: 50
+  selection_metric: kappa
+  learning_rate: 1e-4
+  multi_lr: false
+  classifier_learning_rate: 1e-4
+  fusion_learning_rate: 1e-4
+  weight_decay: 5e-2
+  optimizer: AdamW
+  scheduler: cosine
+  clip_value: 0.0
+  label_smoothing: 0.1
+  save_every_epoch: false
+
+runtime:
+  device: cuda
+  ddp: false
+  ddp_find_unused_parameters: true
+
+model:
+  target:
+    name: cbramod
+    foundation_dir: ${oc.env:WEIGHTS_CBRAMOD,checkpoints/cbramod/cbramod_pretrained_weights.pth}
+  sources:
+    - name: labram
+      foundation_dir: ${oc.env:WEIGHTS_LABRAM,checkpoints/labram/labram-base.pth}
+    - name: cbramod
+      foundation_dir: ${oc.env:WEIGHTS_CBRAMOD,checkpoints/cbramod/cbramod_pretrained_weights.pth}
+    - name: codebrain
+      foundation_dir: ${oc.env:WEIGHTS_CODEBRAIN,checkpoints/codebrain/CodeBrain.pth}
+  dropout: 0.1
+  use_pretrained_weights: true
+
+embrace:
+  using_meta_features: true
+  zcr_version: v2
+  meta_features_dir: ${embrace.meta_features_dirs.${embrace.zcr_version}}
+  meta_features_dirs:
+    v1: ${oc.env:EMBRACE_META_SPEECH,${data.path}/embrace_meta_features}
+    v2: ${oc.env:EMBRACE_META_SPEECH_V2,${data.path}/embrace_meta_features_v2}
+  weight_ce: 0.6
+  weight_emb: 0.4
+  weight_attn: 0.4
+  input_dim: 200
+  proj_dim: 256
+  bridge_type: mlp
+  use_shared_bridge: true
+  use_unified_bridge: false
+  fused_attn_layers: 1
+  cbramod_mode: spatial
+  csbrain_mode: spatial
+  attn_softmax: false
+  coupled_weight: true
+  fusor_mode: mean_first
+  fusor_temp: 8.0
+
+plan:
+  name: embrace-fusion-speech-cbramod
+  seeds: [0, 1, 2, 3, 4]
+  artifact_dir: ${oc.env:RUNS_DIR,runs}
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+  sweep:
+    dir: .
+    subdir: ${hydra.job.num}
+  job:
+    chdir: false

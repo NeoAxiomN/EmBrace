@@ -1,0 +1,12 @@
+einops
+hydra-core
+lmdb>=1.6
+numpy
+opt-einsum>=3.3
+pyyaml
+scikit-learn
+scipy
+timm
+torch>=2.8,<3
+tqdm
+threadpoolctl
